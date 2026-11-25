@@ -82,8 +82,8 @@ export default function SwingLab() {
       if (!(e instanceof DOMException && e.name === "AbortError")) setError(e instanceof Error ? e.message : "Could not analyze the clip.");
     } finally { if (abortRef.current === controller) {setBusy(false);abortRef.current=null;} }
   },[]);
-  const metrics: Metrics | null = useMemo(() => primary ? measureSwing(primary.frames, primary.phases) : null, [primary]);
-  const altMetrics: Metrics | null = useMemo(() => compare ? measureSwing(compare.frames, compare.phases) : null, [compare]);
+  const metrics: Metrics | null = useMemo(() => primary ? measureSwing(primary.frames, primary.phases, primary) : null, [primary]);
+  const altMetrics: Metrics | null = useMemo(() => compare ? measureSwing(compare.frames, compare.phases, compare) : null, [compare]);
   const insights = useMemo(() => metrics ? coachingInsights(metrics) : [], [metrics]);
   const benchmark = useMemo(() => primary ? evaluateBenchmark(primary) : null, [primary]);
   const downloadReport = () => {

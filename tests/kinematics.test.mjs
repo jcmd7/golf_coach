@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { estimatePhases, measureSwing, coachingInsights, nearestFrame } from "../lib/kinematics.ts";
 
+const square = { width: 1000, height: 1000 };
+
 function makeFrames(count = 45) {
   return Array.from({ length: count }, (_, i) => {
     const p = Array.from({ length: 33 }, () => ({ x: .5, y: .5, visibility: 1 }));
@@ -24,7 +26,7 @@ test("estimated swing phases progress through a synthetic backswing/downswing", 
 });
 
 test("camera-relative head movement and tracking coverage are finite", () => {
-  const frames = makeFrames(); const metrics = measureSwing(frames, estimatePhases(frames));
+  const frames = makeFrames(); const metrics = measureSwing(frames, estimatePhases(frames), square);
   assert.equal(metrics.tracking.value, 100);
   assert.ok(metrics.headSway.value > 0);
   assert.ok(metrics.headSway.value < 100);
@@ -34,7 +36,7 @@ test("camera-relative head movement and tracking coverage are finite", () => {
 
 test("missing poses do not produce invented measurements", () => {
   const frames = [{time:0,landmarks:null},{time:.1,landmarks:null}];
-  const metrics = measureSwing(frames, estimatePhases(frames));
+  const metrics = measureSwing(frames, estimatePhases(frames), square);
   assert.equal(metrics.tracking.value, 0);
   assert.equal(metrics.headSway.value, null);
   assert.equal(metrics.hipSway.value, null);
@@ -45,6 +47,81 @@ test("nearest-frame lookup is stable at boundaries", () => {
   const frames = makeFrames(5);
   assert.equal(nearestFrame(frames, -3)?.time, 0);
   assert.equal(nearestFrame(frames, 99)?.time, .4);
+});
+
+// Coordinates below describe known pixel geometry on a 1000 × 1000 image.
+// Padding the image changes normalized coordinates, but not the physical pose.
+function geometricCapture() {
+  const frames = [0, 1, 2, 3].map(time => {
+    const landmarks = Array.from({ length: 33 }, () => ({ x: .5, y: .5, visibility: 1 }));
+    const moving = time === 1;
+    for (const [i, x, y] of [
+      [0, 500 + (moving ? 40 : 0), 150],
+      [11, 350 + (moving ? 120 : 0), 300], [12, 650 + (moving ? 120 : 0), 400],
+      [23, 450 + (moving ? 20 : 0), 600], [24, 550 + (moving ? 20 : 0), 600],
+      [25, 400, 800], [26, 600, 800], [27, 500, 1000], [28, 500, 1000],
+    ]) landmarks[i] = { x: x / 1000, y: y / 1000, visibility: 1 };
+    return { time, landmarks };
+  });
+  return { frames, phases: { address: 0, top: 1, impact: 2, finish: 3 }, ...square };
+}
+
+function paddedCapture(capture, width, height, left, top) {
+  return {
+    ...capture, width, height,
+    frames: capture.frames.map(frame => ({
+      ...frame,
+      landmarks: frame.landmarks.map(point => ({
+        ...point,
+        x: (point.x * capture.width + left) / width,
+        y: (point.y * capture.height + top) / height,
+      })),
+    })),
+  };
+}
+
+function near(actual, expected, label) {
+  assert.ok(actual !== null && Math.abs(actual - expected) < 1e-9, `${label}: ${actual} vs ${expected}`);
+}
+
+test("projected angles and sway match known pixel geometry", () => {
+  const clip = geometricCapture();
+  const metrics = measureSwing(clip.frames, clip.phases, clip);
+  near(metrics.spineChange.value, Math.atan(100 / 250) * 180 / Math.PI, "torso angle");
+  near(metrics.shoulderTilt.value, Math.atan(100 / 300) * 180 / Math.PI, "shoulder angle");
+  near(metrics.kneeFlex.value, Math.atan(50 / 200) * 180 / Math.PI + Math.atan(100 / 200) * 180 / Math.PI, "knee flex");
+  near(metrics.headSway.value, 40 / Math.hypot(300, 100) * 100, "head movement");
+  near(metrics.hipSway.value, 20 / Math.hypot(300, 100) * 100, "hip movement");
+});
+
+for (const [label, width, height, left, top] of [
+  ["portrait", 1000, 2000, 0, 200],
+  ["landscape", 2000, 1000, 300, 0],
+]) test(`measurements survive ${label} padding without changing the pose`, () => {
+  const original = geometricCapture();
+  const padded = paddedCapture(original, width, height, left, top);
+  const expected = measureSwing(original.frames, original.phases, original);
+  const actual = measureSwing(padded.frames, padded.phases, padded);
+  for (const key of Object.keys(expected)) near(actual[key].value, expected[key].value, key);
+});
+
+test("uniform video resizing does not change measurements", () => {
+  const clip = paddedCapture(geometricCapture(), 1000, 2000, 0, 200);
+  const expected = measureSwing(clip.frames, clip.phases, clip);
+  const actual = measureSwing(clip.frames, clip.phases, { width: 2400, height: 4800 });
+  assert.deepEqual(actual, expected);
+});
+
+test("invalid video dimensions suppress geometry but retain pose coverage", () => {
+  const clip = geometricCapture();
+  for (const dimensions of [
+    { width: 0, height: 1000 }, { width: 1000, height: -1 },
+    { width: NaN, height: 1000 }, { width: 1000, height: Infinity },
+  ]) {
+    const metrics = measureSwing(clip.frames, clip.phases, dimensions);
+    for (const key of ["headSway", "hipSway", "spineChange", "shoulderTilt", "kneeFlex"]) assert.equal(metrics[key].value, null, key);
+    assert.equal(metrics.tracking.value, 100);
+  }
 });
 
 
@@ -75,4 +152,12 @@ test("benchmark gate detects out-of-order checkpoint edits", () => {
   const result = evaluateBenchmark({ frames, phases: { ...phases, impact: phases.top - .1 }, width: 1080, height: 1920, analyzedDuration: 4.4 });
   assert.equal(result.passed, false);
   assert.ok(result.checks.some(check => check.id === "phases" && !check.passed));
+});
+
+test("benchmark export uses video dimensions for its measurements", () => {
+  const original = geometricCapture();
+  const clip = { ...paddedCapture(original, 1000, 2000, 0, 200), id: "geometry", name: "synthetic.mp4", url: "blob:test", duration: 3, analyzedDuration: 3 };
+  const report = benchmarkReport(clip);
+  const expected = measureSwing(original.frames, original.phases, original);
+  for (const key of Object.keys(expected)) near(report.metrics[key].value, expected[key].value, key);
 });

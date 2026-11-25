@@ -58,6 +58,7 @@ CI runs `npm test`, `npm run typecheck`, and `npm run build` after installing de
 - **The app cannot reliably infer clubhead speed, clubface angle, shot outcome, impact contact, pressure shift, ground-reaction force, or 3D joint angles.**
 - **Swing checkpoint guesses are approximate.** Top is estimated from highest wrists; impact is a return-toward-address wrist-height candidate, **not verified contact**. Both can be corrected in the UI.
 - **Some degree measurements are projected image-plane angles**, not joint anatomy. This is not medical or injury advice.
+- Angle calculations and shoulder-width normalization account for the source video's aspect ratio. This corrects pixel geometry; it does not calibrate the camera or recover 3D motion.
 - **Coaching is heuristic**, not a validated golf instruction model. Personalized guidance should be evaluated with golf instructors and representative videos.
 - Pose frames are sampled at roughly 9 FPS up to 120 total; this **can miss actual impact**, especially in fast swings. A future club-specific tracker and high-FPS decoding pipeline would address this.
 - Currently analyzes one person, browser-side, and only the first 18 seconds of a video. Processing large videos can block the main thread because MediaPipe Web's `detectForVideo` is synchronous; move to a worker/decoding pipeline for production.

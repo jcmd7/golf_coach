@@ -25,6 +25,28 @@ test("estimated swing phases progress through a synthetic backswing/downswing", 
   assert.ok(phases.finish >= phases.impact);
 });
 
+function wristTrajectory(heights) {
+  const frames = makeFrames(heights.length);
+  for (let i = 0; i < frames.length; i++) {
+    frames[i].landmarks[15].y = heights[i];
+    frames[i].landmarks[16].y = heights[i];
+  }
+  return frames;
+}
+
+test("backswing top precedes the first return even when follow-through hands are higher", () => {
+  const phases = estimatePhases(wristTrajectory([.6, .59, .5, .3, .2, .4, .6, .45, .05, .2, .3, .4]));
+  near(phases.top, .4, "backswing top");
+  near(phases.impact, .6, "first return candidate");
+  assert.ok(phases.finish > phases.impact);
+});
+
+test("small address waggles do not become the swing's first lift/return cycle", () => {
+  const phases = estimatePhases(wristTrajectory([.6, .59, .6, .58, .6, .5, .3, .25, .4, .59, .55, .1, .3]));
+  near(phases.top, .7, "backswing top after waggles");
+  near(phases.impact, .9, "first return candidate");
+});
+
 test("camera-relative head movement and tracking coverage are finite", () => {
   const frames = makeFrames(); const metrics = measureSwing(frames, estimatePhases(frames), square);
   assert.equal(metrics.tracking.value, 100);

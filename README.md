@@ -75,14 +75,14 @@ Each analysis owns and closes its detector so timestamps/tracking state cannot c
 
 - **2D video is not calibrated 3D biomechanics.** Values depend on camera angle, lens, occlusion, posture, and pixel geometry; movement is expressed relative to **address shoulder width** (not inches).
 - **The app cannot reliably infer clubhead speed, clubface angle, shot outcome, impact contact, pressure shift, ground-reaction force, or 3D joint angles.**
-- **Swing checkpoint guesses are approximate.** Top is estimated from highest wrists; impact is a return-toward-address wrist-height candidate, **not verified contact**. Both can be corrected in the UI.
+- **Swing checkpoint guesses are approximate.** When a substantial wrist lift and return are observed, top is estimated before that first return so a higher follow-through is excluded. Partial/ambiguous clips use a looser timeline heuristic. Impact is a return-toward-address wrist-height candidate, **not verified contact**. Both can be corrected in the UI; the thresholds need evaluation on more golfers and camera setups.
 - **Some degree measurements are projected image-plane angles**, not joint anatomy. This is not medical or injury advice.
 - Angle calculations and shoulder-width normalization account for the source video's aspect ratio. This corrects pixel geometry; it does not calibrate the camera or recover 3D motion.
 - **Coaching is heuristic**, not a validated golf instruction model. Personalized guidance should be evaluated with golf instructors and representative videos.
 - Pose frames are sampled at roughly 9 FPS up to 120 total; this **can miss actual impact**, especially in fast swings. A future club-specific tracker and high-FPS decoding pipeline would address this.
 - Currently analyzes one person, browser-side, and only the first 18 seconds of a video. Processing large videos can block the main thread because MediaPipe Web's `detectForVideo` is synchronous; move to a worker/decoding pipeline for production.
 - Browser support varies by MOV codec. MP4/H.264 is the most predictable format.
-- MediaPipe on-device inference keeps video pixels local, but Google may collect MediaPipe usage metrics as documented in its [privacy notice](https://github.com/google-ai-edge/mediapipe/blob/master/mediapipe/tasks/web/vision/README.md).
+- MediaPipe processes video pixels on-device. This app's connection policy permits the model/WASM downloads and its own API, and blocks the SDK's Google usage-telemetry endpoint. The SDK's default behavior is described in its [privacy notice](https://github.com/google-ai-edge/mediapipe/blob/master/mediapipe/tasks/web/vision/README.md). External asset downloads still make normal network requests; optional AI sends numeric metrics only when requested.
 
 ## Architecture
 

@@ -51,14 +51,25 @@ export function estimatePhases(frames: PoseFrame[]): PhaseTimes {
   const start = valid[0];
   const finish = valid[valid.length - 1];
   const yWrist = (f: PoseFrame) => { const p = f.landmarks!; return (p[L.LW].y + p[L.RW].y) / 2; };
-  // The highest wrists after the initial address window approximate the top. This is not a club-head tracker.
-  const begin = Math.min(valid.length - 2, Math.max(1, Math.floor(valid.length * 0.09)));
-  const end = Math.max(begin + 1, Math.floor(valid.length * .85));
+  const baseline = yWrist(start);
+  const p = start.landmarks!;
+  const torsoHeight = Math.abs((p[L.LH].y + p[L.RH].y - p[L.LS].y - p[L.RS].y) / 2);
+  // Find a substantial lift followed by a return toward address before looking
+  // for the top. Otherwise a higher follow-through can win the global minimum.
+  // These body-relative thresholds are heuristics, not validated swing events.
+  const minLift = torsoHeight > 0 ? torsoHeight * .5 : Infinity;
+  const returnTolerance = minLift * .25;
+  const lifted = valid.findIndex((f, i) => i > 0 && baseline - yWrist(f) >= minLift);
+  const returned = lifted < 0 ? -1 : valid.findIndex((f, i) => i > lifted && i < valid.length - 1 && yWrist(f) >= baseline - returnTolerance);
+  const begin = returned > 0 ? lifted : Math.min(valid.length - 2, Math.max(1, Math.floor(valid.length * 0.09)));
+  const end = returned > 0 ? returned : Math.max(begin + 1, Math.floor(valid.length * .85));
   let topIdx = begin;
   for (let i = begin + 1; i < end; i++) if (yWrist(valid[i]) < yWrist(valid[topIdx])) topIdx = i;
   // Return-to-address wrist height is only a rough impact *candidate*.
-  const baseline = yWrist(start);
-  const candidateEnd = Math.min(valid.length - 1, Math.max(topIdx + 1, Math.floor(valid.length * .94)));
+  let candidateEnd = returned > 0 ? returned : Math.min(valid.length - 1, Math.max(topIdx + 1, Math.floor(valid.length * .94)));
+  if (returned > 0) {
+    while (candidateEnd + 1 < valid.length - 1 && yWrist(valid[candidateEnd + 1]) >= baseline - returnTolerance) candidateEnd++;
+  }
   let impactIdx = Math.min(topIdx + 1, valid.length - 1);
   let delta = Infinity;
   for (let i = topIdx + 1; i <= candidateEnd; i++) {

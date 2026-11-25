@@ -142,6 +142,24 @@ test("invalid video reports an error and leaves upload usable", async ({ page })
   await upload(page);
 });
 
+test("connection policy blocks vendor usage telemetry before a network request", async ({ page }) => {
+  let networkRequests = 0;
+  await page.route("https://odml.pa.googleapis.com/**", route => { networkRequests++; return route.fulfill({ status: 204 }); });
+  const response = await page.goto("/");
+  const policy = response!.headers()["content-security-policy"];
+  expect(policy).toContain("connect-src 'self'");
+  expect(policy).toContain("https://storage.googleapis.com");
+  expect(policy).not.toContain("odml.pa.googleapis.com");
+  const blocked = await page.evaluate(async () => {
+    try {
+      await fetch("https://odml.pa.googleapis.com/v1/log", { method: "POST", body: "synthetic-policy-check" });
+      return false;
+    } catch { return true; }
+  });
+  expect(blocked).toBe(true);
+  expect(networkRequests).toBe(0);
+});
+
 test("optional human footage produces visible overlays and playable controls", async ({ page }, testInfo) => {
   test.skip(!process.env.FAIRWAY_POSE_VIDEO, "Supply a permitted local human-motion clip; no footage is bundled.");
   await assets(page);

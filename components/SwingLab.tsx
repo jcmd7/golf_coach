@@ -79,7 +79,7 @@ export default function SwingLab() {
       urls.current[kind] = result.url;
       if(kind === "primary") {setPrimary(result);setTab("analysis");setCurrentTime(0);} else {setCompare(result);setTab("compare");}
     } catch (e) {
-      if (!(e instanceof DOMException && e.name === "AbortError")) setError(e instanceof Error ? e.message : "Could not analyze the clip.");
+      if (!controller.signal.aborted && !(e instanceof DOMException && e.name === "AbortError")) setError(e instanceof Error ? e.message : "Could not analyze the clip.");
     } finally { if (abortRef.current === controller) {setBusy(false);abortRef.current=null;} }
   },[]);
   const metrics: Metrics | null = useMemo(() => primary ? measureSwing(primary.frames, primary.phases, primary) : null, [primary]);

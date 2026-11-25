@@ -6,10 +6,10 @@ A browser-based golf swing analysis application. Upload a face-on golf swing and
 
 ## Run it
 
-Requires **Node.js 20.9+** and a browser with modern WebAssembly support. The first analysis needs internet access to download MediaPipe WASM and the pose model. No account, database, or API key is needed for the core analyzer.
+Requires **Node.js 22.18+** (`nvm use` selects the CI runtime) and a browser with modern WebAssembly support. The first analysis needs internet access to download MediaPipe WASM and the pose model. No account, database, or API key is needed for the core analyzer.
 
 ```bash
-npm install
+npm ci
 npm run dev
 # In another terminal: npm test
 ```
@@ -51,6 +51,25 @@ After loading a **real face-on golf swing** video, the app shows a *Benchmark 01
 Use **Export benchmark report (JSON)** to save a reproducible capture-quality report (summary data only; no video or frames). Passing means *usable 2D capture*, **not** validated coaching, club detection, shot outcome, or calibrated 3D angles. For a genuine end-to-end acceptance, upload a 5–10 second permission-cleared golf clip in desktop and mobile browsers, inspect overlay positions through playback, manually check checkpoints, and export the report. Compare a second clip separately. Synthetic unit tests alone **cannot** certify the real-video benchmark.
 
 CI runs `npm test`, `npm run typecheck`, and `npm run build` after installing dependencies. Client-side analysis requires network on first use to download MediaPipe WASM and pose model assets.
+
+### Browser video regression checks
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
+
+The browser suite builds the application and tests desktop and mobile-sized Chromium viewports. It generates a small synthetic WebM in the browser, runs the real MediaPipe engine, checks repeated uploads/comparison, cancellation, recovery from a failed model download, corrupt video handling, and exported missing-pose results. It uses the installed package's WASM and a checksum-verified model downloaded into the ignored `.cache/` directory. Tests select the real CPU delegate for reproducibility on machines without hardware graphics acceleration; `FAIRWAY_TEST_DELEGATE=GPU` exercises the default GPU/fallback configuration. The suite does not call the optional AI API or upload video to a server.
+
+Synthetic video tests verify runtime behavior, **not golf tracking accuracy**. An additional overlay/playback/checkpoint check runs only when you supply permitted local human footage:
+
+```bash
+FAIRWAY_POSE_VIDEO=/absolute/path/to/your-clip.mp4 npm run test:e2e
+```
+
+No external footage is bundled. Real face-on swing validation and physical phone/browser acceptance still require their own review. Mobile viewport emulation is not a physical-device test. On managed machines, `PLAYWRIGHT_CHROMIUM_EXECUTABLE` can select an installed Chromium, and `FAIRWAY_MODEL_PATH` can select a locally cached model with the required checksum. Preserve your network proxy and trusted CA configuration when downloading the model; certificate checks are not disabled.
+
+Each analysis owns and closes its detector so timestamps/tracking state cannot carry into a second clip. Immutable model assets are cached in browser memory. Cancellation stops waiting and releases the decoder; if model initialization is already running, its late detector is closed when initialization finishes.
 
 ## Important limitations (do not remove in a commercial build)
 

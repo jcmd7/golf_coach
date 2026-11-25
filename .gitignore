@@ -5,3 +5,9 @@ out
 *.tsbuildinfo
 .DS_Store
 npm-debug.log*
+.env
+.env.*
+!.env.example
+.cache/
+test-results/
+playwright-report/

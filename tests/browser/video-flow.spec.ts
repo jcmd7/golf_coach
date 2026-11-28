@@ -160,10 +160,10 @@ test("connection policy blocks vendor usage telemetry before a network request",
   expect(networkRequests).toBe(0);
 });
 
-test("optional human footage produces visible overlays and playable controls", async ({ page }, testInfo) => {
-  test.skip(!process.env.FAIRWAY_POSE_VIDEO, "Supply a permitted local human-motion clip; no footage is bundled.");
+test("human footage produces visible overlays and playable controls", async ({ page }, testInfo) => {
   await assets(page);
-  await page.locator("#replace-video").setInputFiles(process.env.FAIRWAY_POSE_VIDEO!);
+  if (process.env.FAIRWAY_POSE_VIDEO) await page.locator("#replace-video").setInputFiles(process.env.FAIRWAY_POSE_VIDEO);
+  else await page.getByRole("button", { name: "Try example swing", exact: true }).click();
   await expect(page.getByRole("button", { name: "Cancel analysis" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Cancel analysis" })).toBeHidden({ timeout: 120000 });
   await expect(page.locator(".error-banner")).toHaveCount(0);
@@ -187,4 +187,48 @@ test("optional human footage produces visible overlays and playable controls", a
   await expect.poll(alphaPixels).toBeGreaterThan(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath("human-pose.png"), fullPage: true });
+});
+
+test("public examples run real inference and support side-by-side comparison", async ({ page }, testInfo) => {
+  const state = await assets(page);
+  await page.getByRole("button", { name: "Try example swing", exact: true }).click();
+  await expect(page.locator(".processing")).toBeVisible();
+  await expect(page.locator(".processing")).toHaveCount(0, { timeout: 120000 });
+  await expect(page.locator(".error-banner")).toHaveCount(0);
+  await expect(page.getByTestId("benchmark-status")).toBeVisible();
+  const downloading = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export benchmark report (JSON)" }).click();
+  const report = JSON.parse(await readFile((await (await downloading).path())!, "utf8"));
+  expect(report.metrics.tracking.value).toBeGreaterThanOrEqual(70);
+  expect(report.source.sampleCount).toBeGreaterThanOrEqual(12);
+  expect(report.metrics.headSway.value).not.toBeNull();
+  expect(report.result.passed).toBe(true);
+  await testInfo.attach("example-benchmark.json", { body: JSON.stringify(report, null, 2), contentType: "application/json" });
+  await page.locator(".phase-button").nth(1).click();
+  await page.waitForFunction(top => {
+    const video = document.querySelector<HTMLVideoElement>(".player-stage video");
+    return video && !video.seeking && video.readyState >= 2 && Math.abs(video.currentTime - top) < .05;
+  }, report.phases.top);
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await page.screenshot({ path: testInfo.outputPath("example-analysis.png"), fullPage: true });
+  await page.getByRole("button", { name: "Compare swings" }).click();
+  await page.getByRole("button", { name: "Try reference example" }).click();
+  await expect(page.locator(".processing")).toBeVisible();
+  await expect(page.locator(".processing")).toHaveCount(0, { timeout: 120000 });
+  await expect(page.locator(".player-shell")).toHaveCount(2);
+  await expect(page.locator(".error-banner")).toHaveCount(0);
+  for (const reading of await page.locator(".comparison-table strong").all()) await expect(reading).not.toHaveText("—");
+  expect(state.errors).toEqual([]);
+  expect(state.downloads()).toBe(1);
+  await page.screenshot({ path: testInfo.outputPath("example-comparison.png"), fullPage: true });
+});
+
+test("public builds disable remote coaching before the API handler", async ({ page, request }) => {
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Explain with AI" })).toHaveCount(0);
+  for (const path of ["/api/coach", "/api/coach/", "/api/%63oach"]) {
+    const response = await request.post(path, { data: { metrics: {} } });
+    expect(response.status()).toBe(503);
+    expect((await response.json()).code).toBe("REMOTE_COACHING_DISABLED");
+  }
 });

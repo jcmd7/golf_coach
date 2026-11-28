@@ -28,7 +28,6 @@ export type SwingAnalysis = {
 const L = { NOSE: 0, LEFT_EAR: 7, RIGHT_EAR: 8, LS: 11, RS: 12, LE: 13, RE: 14, LW: 15, RW: 16, LH: 23, RH: 24, LK: 25, RK: 26, LA: 27, RA: 28 };
 const visible = (p?: Landmark) => !!p && Number.isFinite(p.x) && Number.isFinite(p.y) && (p.visibility ?? 1) >= 0.45;
 const mid = (a: Landmark, b: Landmark): Landmark => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
-const dist = (a: Landmark, b: Landmark) => Math.hypot(a.x - b.x, a.y - b.y);
 const round = (x: number) => Math.round(x * 10) / 10;
 
 export function nearestFrame(frames: PoseFrame[], time: number): PoseFrame | null {
@@ -52,14 +51,25 @@ export function estimatePhases(frames: PoseFrame[]): PhaseTimes {
   const start = valid[0];
   const finish = valid[valid.length - 1];
   const yWrist = (f: PoseFrame) => { const p = f.landmarks!; return (p[L.LW].y + p[L.RW].y) / 2; };
-  // The highest wrists after the initial address window approximate the top. This is not a club-head tracker.
-  const begin = Math.min(valid.length - 2, Math.max(1, Math.floor(valid.length * 0.09)));
-  const end = Math.max(begin + 1, Math.floor(valid.length * .85));
+  const baseline = yWrist(start);
+  const p = start.landmarks!;
+  const torsoHeight = Math.abs((p[L.LH].y + p[L.RH].y - p[L.LS].y - p[L.RS].y) / 2);
+  // Find a substantial lift followed by a return toward address before looking
+  // for the top. Otherwise a higher follow-through can win the global minimum.
+  // These body-relative thresholds are heuristics, not validated swing events.
+  const minLift = torsoHeight > 0 ? torsoHeight * .5 : Infinity;
+  const returnTolerance = minLift * .25;
+  const lifted = valid.findIndex((f, i) => i > 0 && baseline - yWrist(f) >= minLift);
+  const returned = lifted < 0 ? -1 : valid.findIndex((f, i) => i > lifted && i < valid.length - 1 && yWrist(f) >= baseline - returnTolerance);
+  const begin = returned > 0 ? lifted : Math.min(valid.length - 2, Math.max(1, Math.floor(valid.length * 0.09)));
+  const end = returned > 0 ? returned : Math.max(begin + 1, Math.floor(valid.length * .85));
   let topIdx = begin;
   for (let i = begin + 1; i < end; i++) if (yWrist(valid[i]) < yWrist(valid[topIdx])) topIdx = i;
   // Return-to-address wrist height is only a rough impact *candidate*.
-  const baseline = yWrist(start);
-  const candidateEnd = Math.min(valid.length - 1, Math.max(topIdx + 1, Math.floor(valid.length * .94)));
+  let candidateEnd = returned > 0 ? returned : Math.min(valid.length - 1, Math.max(topIdx + 1, Math.floor(valid.length * .94)));
+  if (returned > 0) {
+    while (candidateEnd + 1 < valid.length - 1 && yWrist(valid[candidateEnd + 1]) >= baseline - returnTolerance) candidateEnd++;
+  }
   let impactIdx = Math.min(topIdx + 1, valid.length - 1);
   let delta = Infinity;
   for (let i = topIdx + 1; i <= candidateEnd; i++) {
@@ -74,12 +84,18 @@ function at(frames: PoseFrame[], time: number): Landmark[] | null {
   return f?.landmarks ?? null;
 }
 
-export function measureSwing(frames: PoseFrame[], phases: PhaseTimes): Metrics {
+export function measureSwing(frames: PoseFrame[], phases: PhaseTimes, dimensions: Pick<SwingAnalysis, "width" | "height">): Metrics {
+  // MediaPipe normalizes x by width and y by height. Express both axes in
+  // image-width units so geometry matches pixels, including nonsquare videos.
+  const aspectRatio = Number.isFinite(dimensions.width) && dimensions.width > 0 && Number.isFinite(dimensions.height) && dimensions.height > 0
+    ? dimensions.height / dimensions.width : NaN;
+  const validDimensions = Number.isFinite(aspectRatio) && aspectRatio > 0;
+  const dist = (a: Landmark, b: Landmark) => Math.hypot(a.x - b.x, (a.y - b.y) * aspectRatio);
   const base = at(frames, phases.address);
   const top = at(frames, phases.top);
   const samples = frames.map(f => f.landmarks).filter((p): p is Landmark[] => !!p && [L.LS, L.RS, L.LH, L.RH, L.LK, L.RK, L.LA, L.RA].every(i => visible(p[i])));
   const quality = frames.length ? samples.length / frames.length * 100 : 0;
-  const width = base && visible(base[L.LS]) && visible(base[L.RS]) ? dist(base[L.LS], base[L.RS]) : null;
+  const width = validDimensions && base && visible(base[L.LS]) && visible(base[L.RS]) ? dist(base[L.LS], base[L.RS]) : null;
   const validWidth = width && width > 0.045 ? width : null;
   const sway = (idx: number, both: boolean) => {
     if (!base || !validWidth) return null;
@@ -93,19 +109,19 @@ export function measureSwing(frames: PoseFrame[], phases: PhaseTimes): Metrics {
   };
   // Degrees of the projected torso line relative to image vertical, NOT anatomical 3D spinal bend.
   const spine = (p: Landmark[] | null) => {
-    if (!p || ![L.LS, L.RS, L.LH, L.RH].every(i => visible(p[i]))) return null;
+    if (!validDimensions || !p || ![L.LS, L.RS, L.LH, L.RH].every(i => visible(p[i]))) return null;
     const s = mid(p[L.LS], p[L.RS]); const h = mid(p[L.LH], p[L.RH]);
-    return Math.atan2(s.x - h.x, h.y - s.y) * 180 / Math.PI;
+    return Math.atan2(s.x - h.x, (h.y - s.y) * aspectRatio) * 180 / Math.PI;
   };
   const baseline = spine(base);
   const changes = samples.flatMap(p => { const value = spine(p); return value === null || baseline === null ? [] : [Math.abs(value - baseline)]; });
-  const shoulderTilt = top && visible(top[L.LS]) && visible(top[L.RS]) ? Math.abs(Math.atan2(top[L.LS].y - top[L.RS].y, Math.abs(top[L.LS].x - top[L.RS].x)) * 180 / Math.PI) : null;
+  const shoulderTilt = validDimensions && top && visible(top[L.LS]) && visible(top[L.RS]) ? Math.abs(Math.atan2((top[L.LS].y - top[L.RS].y) * aspectRatio, Math.abs(top[L.LS].x - top[L.RS].x)) * 180 / Math.PI) : null;
   const flex = (hip: Landmark, knee: Landmark, ankle: Landmark): number => {
-    const v1 = { x: hip.x - knee.x, y: hip.y - knee.y }; const v2 = { x: ankle.x - knee.x, y: ankle.y - knee.y };
+    const v1 = { x: hip.x - knee.x, y: (hip.y - knee.y) * aspectRatio }; const v2 = { x: ankle.x - knee.x, y: (ankle.y - knee.y) * aspectRatio };
     const degrees = Math.acos(Math.max(-1, Math.min(1, (v1.x * v2.x + v1.y * v2.y) / (Math.hypot(v1.x, v1.y) * Math.hypot(v2.x, v2.y) || 1)))) * 180 / Math.PI;
     return 180 - degrees;
   };
-  const kneeValues = base ? [[L.LH, L.LK, L.LA], [L.RH, L.RK, L.RA]].flatMap(([h,k,a]) =>
+  const kneeValues = validDimensions && base ? [[L.LH, L.LK, L.LA], [L.RH, L.RK, L.RA]].flatMap(([h,k,a]) =>
     [h,k,a].every(i => visible(base[i])) ? [flex(base[h], base[k], base[a])] : []) : [];
   return {
     headSway: { value: sway(L.NOSE, false), label: "Head movement", unit: "%", note: "Maximum horizontal nose movement as % of address shoulder width" },

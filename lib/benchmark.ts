@@ -16,7 +16,7 @@ export function evaluateBenchmark(clip: Pick<SwingAnalysis, "frames" | "phases" 
   const coverage = frames.length ? validSamples / frames.length * 100 : 0;
   const ordered = ORDER.every((phase, i) => Number.isFinite(clip.phases[phase]) && clip.phases[phase] >= 0 && clip.phases[phase] <= clip.analyzedDuration && (i === 0 || clip.phases[ORDER[i - 1]] < clip.phases[phase]));
   const stableTimes = frames.every((frame, i) => Number.isFinite(frame.time) && frame.time >= 0 && frame.time <= clip.analyzedDuration + .05 && (i === 0 || frames[i - 1].time < frame.time));
-  const metrics = measureSwing(frames, clip.phases);
+  const metrics = measureSwing(frames, clip.phases, clip);
   const usable = [metrics.headSway.value, metrics.hipSway.value, metrics.spineChange.value].every(v => v !== null && Number.isFinite(v));
   const checks: BenchmarkCheck[] = [
     { id: "media", label: "Decodable video", passed: clip.width > 0 && clip.height > 0 && clip.analyzedDuration > 0, detail: `${clip.width} × ${clip.height} pixels, ${clip.analyzedDuration.toFixed(1)}s analyzed` },
@@ -35,7 +35,7 @@ export function benchmarkReport(clip: SwingAnalysis) {
     generatedAt: new Date().toISOString(),
     source: { fileName: clip.name, durationSeconds: clip.duration, analyzedSeconds: clip.analyzedDuration, resolution: { width: clip.width, height: clip.height }, sampleCount: clip.frames.length },
     engine: { name: "MediaPipe Pose Landmarker", model: "pose_landmarker_full", rendering: "Canvas 2D", limitations: "Single camera, uncalibrated 2D projected measurements. No impact/contact, clubhead, clubface, or 3D validation." },
-    result: evaluateBenchmark(clip), phases: clip.phases, metrics: measureSwing(clip.frames, clip.phases),
+    result: evaluateBenchmark(clip), phases: clip.phases, metrics: measureSwing(clip.frames, clip.phases, clip),
     privacy: "Report contains numeric summaries and filename only; no source video or frame pixels.",
   };
 }

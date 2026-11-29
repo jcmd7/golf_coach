@@ -2,7 +2,7 @@
 
 A browser-based computer vision application for inspecting golf swings. MediaPipe runs on local video to render body landmarks and motion traces, estimate editable checkpoints, and compare two clips using camera-relative 2D measurements.
 
-**[Open the live demo](https://fairway-ai-golf-coach.vercel.app)** · [Engineering notes](docs/ENGINEERING.md) · [Example footage](public/examples/ATTRIBUTION.md)
+**[Open the live demo](https://fairway-ai-golf-coach.vercel.app)** · [Engineering notes](docs/ENGINEERING.md) · [Example footage](public/examples/ATTRIBUTION.md) · [Security review](docs/SECURITY-REVIEW.md)
 
 ![Fairway AI analyzing the bundled example swing](docs/screenshots/analysis.png)
 
@@ -81,6 +81,12 @@ A passing capture gate means usable tracking and finite measurements, not swing 
 User clips remain local object URLs and are released when replaced. No swing history is stored. The connection policy blocks SDK usage logging while allowing model/WASM downloads; those downloads still make ordinary network requests.
 
 Public examples are adapted from a **CC0** Wikimedia Commons recording. Creator, source intervals and transformations are documented in [ATTRIBUTION.md](public/examples/ATTRIBUTION.md). No athlete/uploader endorsement is implied. User uploads are not distributed with the application.
+
+## Review and maintenance
+
+A dated [security review](docs/SECURITY-REVIEW.md) records the exact scope, dependency/secret checks and live API denial. Run `bash scripts/check-secrets.sh` and `npm audit` before release. CI scans the full committed tree and checked-out history using pinned, checksum-verified Gitleaks. The script downloads Linux x86-64 tooling when needed; other platforms require Gitleaks 8.30.1 installed.
+
+Implementation and documentation were developed with Codex assistance. The engineering evidence is the inspectable code, measured limits and reproducible tests above; no model training or expert coaching validation is claimed. See [security guidance](SECURITY.md).
 
 ## License
 

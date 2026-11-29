@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "annotationAuthor": "Codex visual inspection",
+  "expertReviewed": false,
+  "blinded": false,
+  "annotationNotice": "Intervals are unblinded visual debugging references. Earlier demo predictions were visible during development. These are not independent human/expert labels or an accuracy estimate. No heuristic was tuned for this evaluation.",
+  "cases": [
+    {
+      "id": "example-a",
+      "file": "public/examples/face-on-a.mp4",
+      "sourceRecording": "suvichaya-2026",
+      "expectedCapture": true,
+      "topReferenceInterval": [
+        4.3,
+        5.3
+      ],
+      "referenceNote": "Broad visual top-of-backswing interval; unblinded Codex estimate, not expert ground truth.",
+      "sha256": "ee5d649c307977721dcf65cbc235a262071b38320d6c3ddc300c7eb5df7933a7"
+    },
+    {
+      "id": "example-b",
+      "file": "public/examples/face-on-b.mp4",
+      "sourceRecording": "suvichaya-2026",
+      "expectedCapture": true,
+      "topReferenceInterval": [
+        4.4,
+        5.4
+      ],
+      "referenceNote": "Second take from the same recording; not an independent subject or camera.",
+      "sha256": "4d3056b2a6d4d2279e14f4feb26e799083fbb8a1317c549243373888ddb45377"
+    },
+    {
+      "id": "kanagawa-distant",
+      "file": "public/evaluation/kanagawa.mp4",
+      "sourceRecording": "nesnad-kanagawa-2023",
+      "expectedCapture": false,
+      "topReferenceInterval": null,
+      "referenceNote": "Distant, elevated/oblique framing with a small subject. No reliable top reference supplied.",
+      "sha256": "7db14ac68eb0c4a4f06968233682da2a33f86b3f1ef998c749fa2b5e74d1c4c1"
+    },
+    {
+      "id": "no-person",
+      "file": "public/evaluation/no-person.mp4",
+      "sourceRecording": "generated-black-frame",
+      "expectedCapture": false,
+      "topReferenceInterval": null,
+      "referenceNote": "Synthetic negative control with no person.",
+      "sha256": "f02d4c553246966865cfd33e8b423d35b4d5418e3ad25ccbfb05d9bdc25bf155"
+    }
+  ]
+}

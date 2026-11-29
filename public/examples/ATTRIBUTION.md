@@ -19,3 +19,17 @@ The changed playback rate changes timeline measurements; the application does no
 Screenshots in `docs/screenshots/` show these same CC0 examples inside the application UI.
 
 Application code is MIT-licensed separately; this document does not relicense third-party media under MIT.
+
+## Independent evaluation footage
+
+`public/evaluation/kanagawa.mp4` is adapted from **Golf swing practice - Kanagawa - slow motion - 2023 June 13**, by **Nesnad** (own work, June 13, 2023).
+
+- Source and license declaration: https://commons.wikimedia.org/wiki/File:Golf_swing_practice_-_Kanagawa_-_slow_motion_-_2023_June_13.webm
+- Original: https://upload.wikimedia.org/wikipedia/commons/2/2e/Golf_swing_practice_-_Kanagawa_-_slow_motion_-_2023_June_13.webm
+- Selected license: **Creative Commons Attribution 4.0 International**, https://creativecommons.org/licenses/by/4.0/
+- Changes: entire original timeline retained at 1× source playback; resized to 960×540; audio and metadata removed; transcoded from VP9/WebM to H.264/MP4. The source itself is slow motion, so timeline seconds are not physical swing duration.
+- Original SHA-1 verified against Commons: `306ea6558e4851b58c7957addb3281bb135bd512`. Declaration reviewed November 29, 2026.
+
+This evaluation clip is CC BY 4.0, separately from MIT application code. Credit does not imply author or subject endorsement. The distant/oblique view is a challenging input, not another supported face-on example.
+
+`public/evaluation/no-person.mp4` is an original generated black-frame negative control, distributed under CC0 1.0. Its generator is documented in the evaluation notes. No user-uploaded recording is part of this set.

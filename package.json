@@ -8,7 +8,8 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
-    "test:e2e": "node scripts/prepare-browser-model.mjs && playwright test"
+    "test:e2e": "node scripts/prepare-browser-model.mjs && playwright test",
+    "evaluate": "node scripts/run-evaluation.mjs"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "1.2.2",

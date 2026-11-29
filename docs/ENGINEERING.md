@@ -40,3 +40,7 @@ Before release, verify the exact commit, CI/build, public file inventory, attrib
 ## Next useful work
 
 Physical-device acceptance, broader annotated swings, worker-based inference, manual address selection and an expert-reviewed drill/evaluation set. Add accounts/persistence only for a concrete product need.
+
+## Reproducible evaluation
+
+The [four-case CPU study](evaluation/README.md) uses three licensed real clips from two recordings plus a synthetic negative control. It records cold-page/local-asset and warm-page timings, capture coverage, input/model/source hashes and unblinded Codex visual-reference comparisons. Example B exposes a remaining checkpoint miss. No expert annotation or user-feedback result is claimed. Run `npm run evaluate`; report/source integrity is checked in the Node suite.

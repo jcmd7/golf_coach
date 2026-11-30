@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-11-29T19:13:52.541Z",
+  "generatedAt": "2026-11-30T02:04:30.720Z",
   "commit": "working-tree",
   "codeHashes": {
-    "lib/vision.ts": "4d6bedf64e273d617b43939818890f59324dc7ae4df6d5439371aa508356d422",
-    "lib/kinematics.ts": "937fa65cb3f3f0ae5ab612d6f44285bfa7f256fb6b46648ac130f7ffc73f33d3",
-    "lib/benchmark.ts": "08497df9c5d9162ca714b0abd0dcae3bb12a16201a4cabf7f1249e32d701d549"
+    "lib/vision.ts": "cd692cab4fc668f37c1dedf9ff03d4176a16c1f66fb579e4c6223b5675f8368f",
+    "lib/kinematics.ts": "27ee24312408c4a350ba6cb898d74be79edef64919a79566769de491f73fd494",
+    "lib/benchmark.ts": "17359988900e42f558feb93ccb2a6709ebf9d1097f895ff8ef75ea90833d18ce"
   },
   "modelSha256": "5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1",
-  "mode": "CPU (build with NEXT_PUBLIC_POSE_DELEGATE=CPU)",
+  "mode": "GPU",
   "browser": "156.0.8078.79",
   "runtime": {
     "node": "v24.22.3",
@@ -16,30 +16,45 @@
     "logicalCpus": 3,
     "memoryGiB": 10
   },
-  "repeats": 3,
-  "conditions": "Headless desktop Chromium in a shared Linux environment. Actual model/WASM bytes served from a local verified cache. Timings include decode, initialization and inference but exclude internet asset-download latency. Warm runs reuse only immutable assets; each clip receives a new detector.",
-  "annotationNotice": "Intervals are unblinded visual debugging references. Earlier demo predictions were visible during development. These are not independent human/expert labels or an accuracy estimate. No heuristic was tuned for this evaluation.",
+  "repeats": 2,
+  "conditions": "Actual same-origin model/WASM assets; no inference outputs substituted. Cold/warm page timings include decode, initialization and inference but exclude internet delivery. GPU is software WebGL in this environment, not physical laptop/phone validation. Asset payload counts are response-body bytes and are not network-transfer measurements.",
+  "annotationNotice": "Intervals are unblinded visual debugging references, not independent expert labels or a general accuracy estimate. These development examples informed the checkpoint heuristic revision; this report measures regression behavior.",
+  "failures": [],
   "results": [
     {
       "id": "example-a",
       "file": "public/examples/face-on-a.mp4",
-      "sha256": "ee5d649c307977721dcf65cbc235a262071b38320d6c3ddc300c7eb5df7933a7",
       "sourceRecording": "suvichaya-2026",
       "expectedCapture": true,
       "topReferenceInterval": [
         4.3,
         5.3
       ],
-      "assetBytesRequested": 54210644,
+      "referenceNote": "Broad visual top-of-backswing interval; unblinded Codex estimate, not expert ground truth.",
+      "sha256": "ee5d649c307977721dcf65cbc235a262071b38320d6c3ddc300c7eb5df7933a7",
+      "impactReferenceInterval": [
+        5.9,
+        6.4
+      ],
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "assetBytesRequested": 38939034,
+      "assetResponses": {
+        "/vision/v1/pose_landmarker_full.task": 1,
+        "/vision/v1/vision_wasm_internal.js": 1,
+        "/vision/v1/vision_wasm_internal.wasm": 2
+      },
       "runs": [
         {
           "mode": "cold-page-local-assets",
-          "elapsedMs": 14160,
+          "elapsedMs": 73108,
+          "delegate": "GPU",
           "capturePass": true,
           "trackingCoveragePercent": 100,
           "sampleCount": 99,
-          "topSeconds": 4.576102040816327,
+          "topSeconds": 4.799326530612245,
+          "impactSeconds": 6.138673469387755,
           "referenceDistanceSeconds": 0,
+          "impactReferenceDistanceSeconds": 0,
           "resolution": {
             "width": 540,
             "height": 960
@@ -47,25 +62,15 @@
         },
         {
           "mode": "warm-page",
-          "elapsedMs": 13510,
+          "elapsedMs": 74096,
+          "delegate": "GPU",
           "capturePass": true,
           "trackingCoveragePercent": 100,
           "sampleCount": 99,
-          "topSeconds": 4.576102040816327,
+          "topSeconds": 4.799326530612245,
+          "impactSeconds": 6.138673469387755,
           "referenceDistanceSeconds": 0,
-          "resolution": {
-            "width": 540,
-            "height": 960
-          }
-        },
-        {
-          "mode": "warm-page",
-          "elapsedMs": 13341,
-          "capturePass": true,
-          "trackingCoveragePercent": 100,
-          "sampleCount": 99,
-          "topSeconds": 4.576102040816327,
-          "referenceDistanceSeconds": 0,
+          "impactReferenceDistanceSeconds": 0,
           "resolution": {
             "width": 540,
             "height": 960
@@ -76,23 +81,37 @@
     {
       "id": "example-b",
       "file": "public/examples/face-on-b.mp4",
-      "sha256": "4d3056b2a6d4d2279e14f4feb26e799083fbb8a1317c549243373888ddb45377",
       "sourceRecording": "suvichaya-2026",
       "expectedCapture": true,
       "topReferenceInterval": [
         4.4,
         5.4
       ],
-      "assetBytesRequested": 54210644,
+      "referenceNote": "Second take from the same recording; not an independent subject or camera.",
+      "sha256": "4d3056b2a6d4d2279e14f4feb26e799083fbb8a1317c549243373888ddb45377",
+      "impactReferenceInterval": [
+        5.9,
+        6.4
+      ],
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "assetBytesRequested": 38939034,
+      "assetResponses": {
+        "/vision/v1/pose_landmarker_full.task": 1,
+        "/vision/v1/vision_wasm_internal.js": 1,
+        "/vision/v1/vision_wasm_internal.wasm": 2
+      },
       "runs": [
         {
           "mode": "cold-page-local-assets",
-          "elapsedMs": 11045,
+          "elapsedMs": 70703,
+          "delegate": "GPU",
           "capturePass": true,
           "trackingCoveragePercent": 100,
           "sampleCount": 84,
-          "topSeconds": 7.59633734939759,
-          "referenceDistanceSeconds": 2.196,
+          "topSeconds": 4.580144578313253,
+          "impactSeconds": 6.144096385542169,
+          "referenceDistanceSeconds": 0,
+          "impactReferenceDistanceSeconds": 0,
           "resolution": {
             "width": 540,
             "height": 960
@@ -100,25 +119,15 @@
         },
         {
           "mode": "warm-page",
-          "elapsedMs": 11087,
+          "elapsedMs": 68985,
+          "delegate": "GPU",
           "capturePass": true,
           "trackingCoveragePercent": 100,
           "sampleCount": 84,
-          "topSeconds": 7.59633734939759,
-          "referenceDistanceSeconds": 2.196,
-          "resolution": {
-            "width": 540,
-            "height": 960
-          }
-        },
-        {
-          "mode": "warm-page",
-          "elapsedMs": 10833,
-          "capturePass": true,
-          "trackingCoveragePercent": 100,
-          "sampleCount": 84,
-          "topSeconds": 7.59633734939759,
-          "referenceDistanceSeconds": 2.196,
+          "topSeconds": 4.580144578313253,
+          "impactSeconds": 6.144096385542169,
+          "referenceDistanceSeconds": 0,
+          "impactReferenceDistanceSeconds": 0,
           "resolution": {
             "width": 540,
             "height": 960
@@ -129,20 +138,31 @@
     {
       "id": "kanagawa-distant",
       "file": "public/evaluation/kanagawa.mp4",
-      "sha256": "7db14ac68eb0c4a4f06968233682da2a33f86b3f1ef998c749fa2b5e74d1c4c1",
       "sourceRecording": "nesnad-kanagawa-2023",
       "expectedCapture": false,
       "topReferenceInterval": null,
-      "assetBytesRequested": 54210644,
+      "referenceNote": "Distant, elevated/oblique framing with a small subject. No reliable top reference supplied.",
+      "sha256": "7db14ac68eb0c4a4f06968233682da2a33f86b3f1ef998c749fa2b5e74d1c4c1",
+      "impactReferenceInterval": null,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "assetBytesRequested": 38939034,
+      "assetResponses": {
+        "/vision/v1/pose_landmarker_full.task": 1,
+        "/vision/v1/vision_wasm_internal.js": 1,
+        "/vision/v1/vision_wasm_internal.wasm": 2
+      },
       "runs": [
         {
           "mode": "cold-page-local-assets",
-          "elapsedMs": 23581,
+          "elapsedMs": 102502,
+          "delegate": "GPU",
           "capturePass": false,
-          "trackingCoveragePercent": 36.666666666666664,
+          "trackingCoveragePercent": 81.66666666666667,
           "sampleCount": 120,
-          "topSeconds": 0.8102235294117649,
+          "topSeconds": 6.1982099999999996,
+          "impactSeconds": 9.228446,
           "referenceDistanceSeconds": null,
+          "impactReferenceDistanceSeconds": null,
           "resolution": {
             "width": 960,
             "height": 540
@@ -150,25 +170,15 @@
         },
         {
           "mode": "warm-page",
-          "elapsedMs": 22724,
+          "elapsedMs": 96355,
+          "delegate": "GPU",
           "capturePass": false,
-          "trackingCoveragePercent": 36.666666666666664,
+          "trackingCoveragePercent": 81.66666666666667,
           "sampleCount": 120,
-          "topSeconds": 0.8102235294117649,
+          "topSeconds": 6.1982099999999996,
+          "impactSeconds": 9.228446,
           "referenceDistanceSeconds": null,
-          "resolution": {
-            "width": 960,
-            "height": 540
-          }
-        },
-        {
-          "mode": "warm-page",
-          "elapsedMs": 22293,
-          "capturePass": false,
-          "trackingCoveragePercent": 36.666666666666664,
-          "sampleCount": 120,
-          "topSeconds": 0.8102235294117649,
-          "referenceDistanceSeconds": null,
+          "impactReferenceDistanceSeconds": null,
           "resolution": {
             "width": 960,
             "height": 540
@@ -179,20 +189,31 @@
     {
       "id": "no-person",
       "file": "public/evaluation/no-person.mp4",
-      "sha256": "f02d4c553246966865cfd33e8b423d35b4d5418e3ad25ccbfb05d9bdc25bf155",
       "sourceRecording": "generated-black-frame",
       "expectedCapture": false,
       "topReferenceInterval": null,
-      "assetBytesRequested": 54210644,
+      "referenceNote": "Synthetic negative control with no person.",
+      "sha256": "f02d4c553246966865cfd33e8b423d35b4d5418e3ad25ccbfb05d9bdc25bf155",
+      "impactReferenceInterval": null,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "assetBytesRequested": 38939034,
+      "assetResponses": {
+        "/vision/v1/pose_landmarker_full.task": 1,
+        "/vision/v1/vision_wasm_internal.js": 1,
+        "/vision/v1/vision_wasm_internal.wasm": 2
+      },
       "runs": [
         {
           "mode": "cold-page-local-assets",
-          "elapsedMs": 1806,
+          "elapsedMs": 17672,
+          "delegate": "GPU",
           "capturePass": false,
           "trackingCoveragePercent": 0,
           "sampleCount": 18,
           "topSeconds": 0.882,
+          "impactSeconds": 1.3132000000000001,
           "referenceDistanceSeconds": null,
+          "impactReferenceDistanceSeconds": null,
           "resolution": {
             "width": 320,
             "height": 240
@@ -200,25 +221,15 @@
         },
         {
           "mode": "warm-page",
-          "elapsedMs": 2043,
+          "elapsedMs": 16642,
+          "delegate": "GPU",
           "capturePass": false,
           "trackingCoveragePercent": 0,
           "sampleCount": 18,
           "topSeconds": 0.882,
+          "impactSeconds": 1.3132000000000001,
           "referenceDistanceSeconds": null,
-          "resolution": {
-            "width": 320,
-            "height": 240
-          }
-        },
-        {
-          "mode": "warm-page",
-          "elapsedMs": 1481,
-          "capturePass": false,
-          "trackingCoveragePercent": 0,
-          "sampleCount": 18,
-          "topSeconds": 0.882,
-          "referenceDistanceSeconds": null,
+          "impactReferenceDistanceSeconds": null,
           "resolution": {
             "width": 320,
             "height": 240

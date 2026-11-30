@@ -1,0 +1,9 @@
+{
+  "LICENSE.txt": "8707eef0533987efc5b155d64761eeb6e20793f50b9bd1a68dad1cf4719d0ed8",
+  "NOTICE.txt": "7a1c6974b519a42809de125c6b06c4ff8812d120ae159c505c1f811a05f266f9",
+  "pose_landmarker_full.task": "5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1",
+  "vision_wasm_internal.js": "f2b9c17131ea79716ec6bf07b117a087b2749a6f8a1e2f1f2e77a9382092db5b",
+  "vision_wasm_internal.wasm": "f5bd25147ac89d506074293ce2675969b10e827180db95a0d9689c2ed80764ab",
+  "vision_wasm_module_internal.js": "72fba0ac8a4034ce9d63f68389df1dead52069409ea621688eedf97f01d4362f",
+  "vision_wasm_module_internal.wasm": "b8927a2eebfe80dd98a426a210a9e820c8215168c06f3bcf5d4d09080f623db5"
+}

@@ -1,6 +1,6 @@
-# Reproducible local evaluation
+# Reproducible checkpoint evaluation
 
-This small engineering study records actual browser inference, timing, capture gates and known checkpoint failures. It is not an expert validation of golf coaching, a generalization study or a device performance promise.
+This engineering regression records actual browser inference, checkpoint references, capture gates and timings on the CPU and production GPU paths. The examples informed the fix; they are development cases, not independent accuracy evidence.
 
 ## Reproduce
 
@@ -8,41 +8,44 @@ This small engineering study records actual browser inference, timing, capture g
 npm ci
 npx playwright install chromium
 npm run evaluate
+FAIRWAY_EVALUATION_DELEGATE=CPU npm run evaluate
 ```
 
-The command verifies the model checksum, builds with the CPU delegate, starts an isolated loopback Next.js server on port 3111, and runs three analyses per case. Stop any unrelated service using that port first; the runner does not reuse or stop another process. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` if using a system Chromium. `FAIRWAY_EVALUATION_REPEATS` accepts 2–5 repetitions.
+Run delegates sequentially. Each command verifies the same-origin model/runtime hashes, builds an isolated configuration, starts its own loopback server (GPU 3112, CPU 3111), and runs two analyses per case. It will not reuse or stop an unrelated server. `FAIRWAY_EVALUATION_REPEATS` accepts 2–5; `PLAYWRIGHT_CHROMIUM_EXECUTABLE` selects an installed Chromium.
 
-Actual package WASM and checksum-verified model bytes are routed from a local cache. No model outputs are substituted. Timings include decoding, initialization and inference; they **exclude internet asset-download latency**. A fresh browser context is used per case. Subsequent runs reuse immutable asset bytes and create a fresh detector. Shared host load and headless CPU execution affect timings.
+Actual model/WASM assets are served by the app without substituting inference outputs. Timings include decoding, initialization and inference but exclude internet delivery. A fresh browser context is used per case; repeated analyses create fresh detectors and reuse immutable assets. GPU here means software WebGL in headless Chromium. The CPU run shared host load with other checks; neither timing set is a controlled device-speed comparison.
 
-## Recorded run
+## Current results
 
-Generated: `2026-11-29T19:13:52.541Z`. Browser: Chromium `156.0.8078.79`; Node `v24.22.3`; Linux `x64`. Hardware metadata and exact model/source hashes are in [results.json](results.json).
+| Delegate | Case             | First / repeat time | Top / estimated Impact | Capture      |
+| -------- | ---------------- | ------------------- | ---------------------- | ------------ |
+| GPU      | example-a        | 73.11 s / 74.10 s   | 4.80 / 6.14 s          | pass         |
+| GPU      | example-b        | 70.70 s / 68.98 s   | 4.58 / 6.14 s          | pass         |
+| GPU      | kanagawa-distant | 102.50 s / 96.36 s  | not valid swing events | needs review |
+| GPU      | no-person        | 17.67 s / 16.64 s   | not valid swing events | needs review |
+| CPU      | example-a        | 31.51 s / 57.54 s   | 4.58 / 6.14 s          | pass         |
+| CPU      | example-b        | 49.62 s / 67.92 s   | 4.58 / 6.14 s          | pass         |
+| CPU      | kanagawa-distant | 75.40 s / 67.92 s   | not valid swing events | needs review |
+| CPU      | no-person        | 4.44 s / 3.04 s     | not valid swing events | needs review |
 
-| Case | Cold page, local assets | Median warm page | Core-joint coverage | Capture gate | Distance outside top reference interval |
-| --- | --- | --- | --- | --- | --- |
-| example-a | 14.16 s | 13.43 s | 100.0% | pass | 0 s |
-| example-b | 11.04 s | 10.96 s | 100.0% | pass | 2.196 s |
-| kanagawa-distant | 23.58 s | 22.51 s | 36.7% | needs review | not labelled |
-| no-person | 1.81 s | 1.76 s | 0.0% | needs review | not labelled |
+Exact source/model/input hashes, renderer, runtime, per-run timings and delegate are recorded in [GPU results](results.json) and [CPU results](results-cpu.json). CI checks these reports against the measured source and input hashes, runs the full CPU browser suite, and exercises both public examples on the default GPU path at desktop and mobile viewports.
 
-The two face-on cases contain different takes from one recording. Kanagawa is an independent recording with distant/elevated framing. The black-frame case is a synthetic no-person control. This is four cases, three real clips, two source recordings—not four independent subjects. Attribution and media licenses are in [the media record](../../public/examples/ATTRIBUTION.md).
+The two face-on cases are different takes from one recording. Kanagawa is an independent distant/elevated recording; the black-frame clip is a synthetic no-person control. This is four cases, three real clips and two source recordings. Attribution is in [the media record](../../public/examples/ATTRIBUTION.md).
 
-## What failed and why review matters
+## The failure and correction
 
-Example B's automatic top is later than the supplied visual interval even with 100% core-joint coverage. Core-joint coverage does not certify wrist-event timing or golf mechanics. The UI allows the visitor to scrub to the top and select **Mark top here**; exported reports then reflect that correction. No heuristic thresholds were changed to make this small set pass.
+The [pre-fix report](results-before-fix.json) preserves the earlier CPU example-B top miss. Production GPU traces also placed the top in follow-through: one take narrowly missed an absolute return-to-address cutoff, while the other lost one wrist during backswing and discarded usable frames.
 
-Distant framing and the no-person input both produce a failed capture gate. Their fallback checkpoint values should not be interpreted as valid swing events.
+The revised estimator uses available visible wrists and relative recovery of the first substantial lift. It selects the first recovered low-hand peak before follow-through. A missing complete cycle or top-to-impact gap over three seconds requires review. Manual checkpoint controls remain available; manual edits are marked in exports. Plausible timing and core-joint coverage do not establish golf-mechanics accuracy or detect club/ball contact.
 
-The top references were selected by **Codex visual inspection**, with broad intervals, and are **unblinded and not expert-reviewed**. Earlier demo predictions had been visible during development. A distance of zero means inside that broad interval; it is not zero estimation error. These comparisons support debugging, not an independent accuracy claim. The distant clip has no reliable top annotation. See [cases.json](cases.json).
+Top and impact intervals come from **unblinded Codex visual inspection**, are broad and not expert-reviewed. The examples informed heuristic development. Zero distance outside an interval means inside that interval, not zero estimation error. Distant/no-person fallback times are not valid swing events.
 
-## Provenance and maintenance
+## Physical-device acceptance still to collect
 
-Each input has a SHA-256. The report binds the measured vision, geometry and benchmark source files and the model hash. `tests/evaluation.test.mjs` fails when those measured sources or inputs no longer match the committed report. Re-run evaluation after a relevant algorithm change. Recorded timings are descriptive and are not a CI speed threshold.
+On a real laptop and phone, use the public demo's default GPU path with both examples. Inspect Top and estimated Impact against the video, export the actual delegate/timestamps, and verify no external CDN is needed. Record device, browser, renderer, latency and any CPU fallback. Mobile viewport emulation and software WebGL do not complete this check. Broader subjects/cameras and blinded expert labels are separate evidence; see [the review protocol](REVIEW-PROTOCOL.md).
 
-The synthetic negative control is produced with:
+The synthetic control can be reproduced with:
 
 ```sh
 ffmpeg -f lavfi -i color=c=black:s=320x240:r=20:d=2 -an -map_metadata -1 -c:v libx264 -pix_fmt yuv420p -movflags +faststart public/evaluation/no-person.mp4
 ```
-
-Independent human annotations, varied camera/subject recordings, physical-device measurements and user feedback remain future evidence. No athlete endorsement, customer adoption or coaching improvement is asserted. A [review protocol](REVIEW-PROTOCOL.md) is supplied for collecting those results honestly.

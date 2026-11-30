@@ -3,7 +3,7 @@
   "annotationAuthor": "Codex visual inspection",
   "expertReviewed": false,
   "blinded": false,
-  "annotationNotice": "Intervals are unblinded visual debugging references. Earlier demo predictions were visible during development. These are not independent human/expert labels or an accuracy estimate. No heuristic was tuned for this evaluation.",
+  "annotationNotice": "Intervals are unblinded visual debugging references, not independent expert labels or a general accuracy estimate. These development examples informed the checkpoint heuristic revision; this report measures regression behavior.",
   "cases": [
     {
       "id": "example-a",
@@ -15,7 +15,11 @@
         5.3
       ],
       "referenceNote": "Broad visual top-of-backswing interval; unblinded Codex estimate, not expert ground truth.",
-      "sha256": "ee5d649c307977721dcf65cbc235a262071b38320d6c3ddc300c7eb5df7933a7"
+      "sha256": "ee5d649c307977721dcf65cbc235a262071b38320d6c3ddc300c7eb5df7933a7",
+      "impactReferenceInterval": [
+        5.9,
+        6.4
+      ]
     },
     {
       "id": "example-b",
@@ -27,7 +31,11 @@
         5.4
       ],
       "referenceNote": "Second take from the same recording; not an independent subject or camera.",
-      "sha256": "4d3056b2a6d4d2279e14f4feb26e799083fbb8a1317c549243373888ddb45377"
+      "sha256": "4d3056b2a6d4d2279e14f4feb26e799083fbb8a1317c549243373888ddb45377",
+      "impactReferenceInterval": [
+        5.9,
+        6.4
+      ]
     },
     {
       "id": "kanagawa-distant",
@@ -36,7 +44,8 @@
       "expectedCapture": false,
       "topReferenceInterval": null,
       "referenceNote": "Distant, elevated/oblique framing with a small subject. No reliable top reference supplied.",
-      "sha256": "7db14ac68eb0c4a4f06968233682da2a33f86b3f1ef998c749fa2b5e74d1c4c1"
+      "sha256": "7db14ac68eb0c4a4f06968233682da2a33f86b3f1ef998c749fa2b5e74d1c4c1",
+      "impactReferenceInterval": null
     },
     {
       "id": "no-person",
@@ -45,7 +54,8 @@
       "expectedCapture": false,
       "topReferenceInterval": null,
       "referenceNote": "Synthetic negative control with no person.",
-      "sha256": "f02d4c553246966865cfd33e8b423d35b4d5418e3ad25ccbfb05d9bdc25bf155"
+      "sha256": "f02d4c553246966865cfd33e8b423d35b4d5418e3ad25ccbfb05d9bdc25bf155",
+      "impactReferenceInterval": null
     }
   ]
 }

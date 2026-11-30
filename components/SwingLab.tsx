@@ -415,7 +415,11 @@ export default function SwingLab() {
     if (!primary) return;
     setPrimary((prev) =>
       prev
-        ? { ...prev, phases: { ...prev.phases, [phase]: currentTime } }
+        ? {
+            ...prev,
+            phaseOrigin: "manual",
+            phases: { ...prev.phases, [phase]: currentTime },
+          }
         : prev,
     );
     setCoachText("");
@@ -700,10 +704,7 @@ export default function SwingLab() {
                           style={{ width: `${metrics?.tracking.value ?? 0}%` }}
                         />
                       </div>
-                      <p>
-                        Samples with key body joints detected. This is not a
-                        golf swing quality score.
-                      </p>
+                      <p>Frames with key body joints visible.</p>
                     </div>
                     <div className="tip-panel">
                       <div>
@@ -869,25 +870,26 @@ export default function SwingLab() {
                       ))}
                   </div>
                 )}
-                <p className="measurement-disclaimer">
-                  <CircleHelp size={15} /> Camera-relative data only. No
-                  calibrated inches, club-face data, launch data, or validated
-                  3D joint angles. Obstructions and perspective affect
-                  measurements.
-                </p>
+                <details className="measurement-disclaimer">
+                  <summary>About these measurements</summary>
+                  <p>
+                    Camera-relative 2D estimates. Camera angle and obstructions
+                    affect readings; these are not calibrated distances, 3D
+                    rotations or club/ball measurements. Checkpoint plausibility
+                    is a heuristic; review the marked frames before drawing
+                    conclusions.
+                  </p>
+                </details>
               </section>
               {benchmark && (
-                <section
+                <details
                   className="benchmark-section"
                   aria-label="Benchmark 1 capture quality"
                 >
-                  <div className="benchmark-heading">
+                  <summary className="benchmark-heading">
                     <div>
-                      <div className="eyebrow">
-                        BENCHMARK 01 · CAPTURE QUALITY
-                      </div>
-                      <h2>Video analysis acceptance checks</h2>
-                      <p>{benchmark.summary}</p>
+                      <h2>Capture quality</h2>
+                      <p>{benchmark.summary} Inspect checks ▾</p>
                     </div>
                     <div
                       className="benchmark-status"
@@ -896,7 +898,7 @@ export default function SwingLab() {
                     >
                       {benchmark.passed ? "PASS · CAPTURE" : "NEEDS REVIEW"}
                     </div>
-                  </div>
+                  </summary>
                   <div className="benchmark-checks">
                     {benchmark.checks.map((check) => (
                       <div
@@ -921,12 +923,7 @@ export default function SwingLab() {
                   <button className="btn btn-outline" onClick={downloadReport}>
                     Export benchmark report (JSON)
                   </button>
-                  <p className="measurement-disclaimer">
-                    Capture checks assess tracking quality, not swing technique
-                    or coaching accuracy. Review the video and adjust estimated
-                    checkpoints as needed.
-                  </p>
-                </section>
+                </details>
               )}
               <section className="coaching-section">
                 <div className="section-heading">
@@ -975,11 +972,6 @@ export default function SwingLab() {
                     <p>{coachText}</p>
                   </div>
                 )}
-                <div className="footer-note">
-                  <ShieldCheck size={17} /> Swing analysis runs on this device.
-                  Practice notes use local rules; no paid AI calls are made by
-                  this public demo.
-                </div>
               </section>
             </>
           )}

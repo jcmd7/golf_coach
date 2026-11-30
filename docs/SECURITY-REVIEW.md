@@ -12,7 +12,11 @@ No exposed credential or confirmed exploitable vulnerability was identified with
 
 The public app analyzes video in the browser. Production rejects `/api/*` before the optional coaching handler. That handler is an explicitly enabled local-development integration, not an authenticated production API.
 
-The app downloads MediaPipe WASM from `cdn.jsdelivr.net` and model bytes from `storage.googleapis.com`; those servers receive ordinary asset requests. The CSP connection allowlist blocks the SDK usage-logging host. User clips use local object URLs. No claim of zero network traffic is made.
+The model and WASM runtime are now served from the application’s `/vision/v1/` directory, with pinned build-time SHA-256 verification and their Apache license/source notice. The production connection CSP permits only the application origin, blocking vendor telemetry and external model/CDN requests. User clips use local object URLs. Ordinary page and hosting asset requests remain.
+
+## Checkpoint and asset update
+
+The follow-through/checkpoint correction changes browser geometry and report checks, without enabling the optional provider integration. Same-origin assets remove the runtime CDN dependency. Runtime startup failures now identify the pose runtime and offer retry. Release checks rerun the committed-tree/history secret scans, build, default-GPU examples and API denial checks. No environment values or provider credentials are needed for these checks.
 
 ## Coverage and limitations
 

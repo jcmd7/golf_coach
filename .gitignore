@@ -11,3 +11,5 @@ npm-debug.log*
 .cache/
 test-results/
 playwright-report/
+
+.next-*/

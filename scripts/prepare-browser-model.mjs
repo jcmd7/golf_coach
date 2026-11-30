@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 
-export const modelPath = process.env.FAIRWAY_MODEL_PATH || ".cache/fairway-e2e/pose_landmarker_full.task";
+export const modelPath = process.env.FAIRWAY_MODEL_PATH || "public/vision/v1/pose_landmarker_full.task";
 export const modelHash = "5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1";
 const url = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task";
 export const verified = bytes => createHash("sha256").update(bytes).digest("hex") === modelHash;

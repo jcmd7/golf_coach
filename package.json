@@ -4,12 +4,13 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/check-vision-assets.mjs && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "test:e2e": "node scripts/prepare-browser-model.mjs && playwright test",
-    "evaluate": "node scripts/run-evaluation.mjs"
+    "evaluate": "node scripts/run-evaluation.mjs",
+    "check:vision": "node scripts/check-vision-assets.mjs"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "1.2.2",

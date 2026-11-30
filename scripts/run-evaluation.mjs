@@ -1,9 +1,16 @@
 import { spawn } from "node:child_process";
 import { once } from "node:events";
+const delegate = process.env.FAIRWAY_EVALUATION_DELEGATE || "GPU";
+if (!["CPU", "GPU"].includes(delegate))
+  throw new Error("Select CPU or GPU evaluation.");
+const port = delegate === "CPU" ? "3111" : "3112";
 const env = {
   ...process.env,
   NEXT_TELEMETRY_DISABLED: "1",
-  NEXT_PUBLIC_POSE_DELEGATE: "CPU",
+  NEXT_PUBLIC_POSE_DELEGATE: delegate,
+  FAIRWAY_BUILD_DIR: ".next-evaluation-" + delegate.toLowerCase(),
+  FAIRWAY_EVALUATION_DELEGATE: delegate,
+  FAIRWAY_EVALUATION_URL: "http://127.0.0.1:" + port,
   OPENAI_API_KEY: "",
 };
 async function run(command, args) {
@@ -22,7 +29,7 @@ const server = spawn(
     "--hostname",
     "127.0.0.1",
     "--port",
-    "3111",
+    port,
   ],
   { stdio: ["ignore", "pipe", "inherit"], env },
 );
@@ -36,11 +43,11 @@ try {
   for (let i = 0; i < 120; i++) {
     if (server.exitCode !== null)
       throw new Error(
-        "Evaluation server stopped. Check whether port 3111 is available.",
+        "Evaluation server stopped. Check whether the evaluation port is available.",
       );
     try {
       if (!ownServerReady) throw new Error("Waiting for this server to bind.");
-      const response = await fetch("http://127.0.0.1:3111", {
+      const response = await fetch("http://127.0.0.1:" + port, {
         signal: AbortSignal.timeout(500),
       });
       if (response.ok) {

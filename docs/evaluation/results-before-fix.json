@@ -1,0 +1,230 @@
+{
+  "generatedAt": "2026-11-29T19:13:52.541Z",
+  "commit": "working-tree",
+  "codeHashes": {
+    "lib/vision.ts": "4d6bedf64e273d617b43939818890f59324dc7ae4df6d5439371aa508356d422",
+    "lib/kinematics.ts": "937fa65cb3f3f0ae5ab612d6f44285bfa7f256fb6b46648ac130f7ffc73f33d3",
+    "lib/benchmark.ts": "08497df9c5d9162ca714b0abd0dcae3bb12a16201a4cabf7f1249e32d701d549"
+  },
+  "modelSha256": "5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1",
+  "mode": "CPU (build with NEXT_PUBLIC_POSE_DELEGATE=CPU)",
+  "browser": "156.0.8078.79",
+  "runtime": {
+    "node": "v24.22.3",
+    "platform": "linux",
+    "arch": "x64",
+    "logicalCpus": 3,
+    "memoryGiB": 10
+  },
+  "repeats": 3,
+  "conditions": "Headless desktop Chromium in a shared Linux environment. Actual model/WASM bytes served from a local verified cache. Timings include decode, initialization and inference but exclude internet asset-download latency. Warm runs reuse only immutable assets; each clip receives a new detector.",
+  "annotationNotice": "Intervals are unblinded visual debugging references. Earlier demo predictions were visible during development. These are not independent human/expert labels or an accuracy estimate. No heuristic was tuned for this evaluation.",
+  "results": [
+    {
+      "id": "example-a",
+      "file": "public/examples/face-on-a.mp4",
+      "sha256": "ee5d649c307977721dcf65cbc235a262071b38320d6c3ddc300c7eb5df7933a7",
+      "sourceRecording": "suvichaya-2026",
+      "expectedCapture": true,
+      "topReferenceInterval": [
+        4.3,
+        5.3
+      ],
+      "assetBytesRequested": 54210644,
+      "runs": [
+        {
+          "mode": "cold-page-local-assets",
+          "elapsedMs": 14160,
+          "capturePass": true,
+          "trackingCoveragePercent": 100,
+          "sampleCount": 99,
+          "topSeconds": 4.576102040816327,
+          "referenceDistanceSeconds": 0,
+          "resolution": {
+            "width": 540,
+            "height": 960
+          }
+        },
+        {
+          "mode": "warm-page",
+          "elapsedMs": 13510,
+          "capturePass": true,
+          "trackingCoveragePercent": 100,
+          "sampleCount": 99,
+          "topSeconds": 4.576102040816327,
+          "referenceDistanceSeconds": 0,
+          "resolution": {
+            "width": 540,
+            "height": 960
+          }
+        },
+        {
+          "mode": "warm-page",
+          "elapsedMs": 13341,
+          "capturePass": true,
+          "trackingCoveragePercent": 100,
+          "sampleCount": 99,
+          "topSeconds": 4.576102040816327,
+          "referenceDistanceSeconds": 0,
+          "resolution": {
+            "width": 540,
+            "height": 960
+          }
+        }
+      ]
+    },
+    {
+      "id": "example-b",
+      "file": "public/examples/face-on-b.mp4",
+      "sha256": "4d3056b2a6d4d2279e14f4feb26e799083fbb8a1317c549243373888ddb45377",
+      "sourceRecording": "suvichaya-2026",
+      "expectedCapture": true,
+      "topReferenceInterval": [
+        4.4,
+        5.4
+      ],
+      "assetBytesRequested": 54210644,
+      "runs": [
+        {
+          "mode": "cold-page-local-assets",
+          "elapsedMs": 11045,
+          "capturePass": true,
+          "trackingCoveragePercent": 100,
+          "sampleCount": 84,
+          "topSeconds": 7.59633734939759,
+          "referenceDistanceSeconds": 2.196,
+          "resolution": {
+            "width": 540,
+            "height": 960
+          }
+        },
+        {
+          "mode": "warm-page",
+          "elapsedMs": 11087,
+          "capturePass": true,
+          "trackingCoveragePercent": 100,
+          "sampleCount": 84,
+          "topSeconds": 7.59633734939759,
+          "referenceDistanceSeconds": 2.196,
+          "resolution": {
+            "width": 540,
+            "height": 960
+          }
+        },
+        {
+          "mode": "warm-page",
+          "elapsedMs": 10833,
+          "capturePass": true,
+          "trackingCoveragePercent": 100,
+          "sampleCount": 84,
+          "topSeconds": 7.59633734939759,
+          "referenceDistanceSeconds": 2.196,
+          "resolution": {
+            "width": 540,
+            "height": 960
+          }
+        }
+      ]
+    },
+    {
+      "id": "kanagawa-distant",
+      "file": "public/evaluation/kanagawa.mp4",
+      "sha256": "7db14ac68eb0c4a4f06968233682da2a33f86b3f1ef998c749fa2b5e74d1c4c1",
+      "sourceRecording": "nesnad-kanagawa-2023",
+      "expectedCapture": false,
+      "topReferenceInterval": null,
+      "assetBytesRequested": 54210644,
+      "runs": [
+        {
+          "mode": "cold-page-local-assets",
+          "elapsedMs": 23581,
+          "capturePass": false,
+          "trackingCoveragePercent": 36.666666666666664,
+          "sampleCount": 120,
+          "topSeconds": 0.8102235294117649,
+          "referenceDistanceSeconds": null,
+          "resolution": {
+            "width": 960,
+            "height": 540
+          }
+        },
+        {
+          "mode": "warm-page",
+          "elapsedMs": 22724,
+          "capturePass": false,
+          "trackingCoveragePercent": 36.666666666666664,
+          "sampleCount": 120,
+          "topSeconds": 0.8102235294117649,
+          "referenceDistanceSeconds": null,
+          "resolution": {
+            "width": 960,
+            "height": 540
+          }
+        },
+        {
+          "mode": "warm-page",
+          "elapsedMs": 22293,
+          "capturePass": false,
+          "trackingCoveragePercent": 36.666666666666664,
+          "sampleCount": 120,
+          "topSeconds": 0.8102235294117649,
+          "referenceDistanceSeconds": null,
+          "resolution": {
+            "width": 960,
+            "height": 540
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-person",
+      "file": "public/evaluation/no-person.mp4",
+      "sha256": "f02d4c553246966865cfd33e8b423d35b4d5418e3ad25ccbfb05d9bdc25bf155",
+      "sourceRecording": "generated-black-frame",
+      "expectedCapture": false,
+      "topReferenceInterval": null,
+      "assetBytesRequested": 54210644,
+      "runs": [
+        {
+          "mode": "cold-page-local-assets",
+          "elapsedMs": 1806,
+          "capturePass": false,
+          "trackingCoveragePercent": 0,
+          "sampleCount": 18,
+          "topSeconds": 0.882,
+          "referenceDistanceSeconds": null,
+          "resolution": {
+            "width": 320,
+            "height": 240
+          }
+        },
+        {
+          "mode": "warm-page",
+          "elapsedMs": 2043,
+          "capturePass": false,
+          "trackingCoveragePercent": 0,
+          "sampleCount": 18,
+          "topSeconds": 0.882,
+          "referenceDistanceSeconds": null,
+          "resolution": {
+            "width": 320,
+            "height": 240
+          }
+        },
+        {
+          "mode": "warm-page",
+          "elapsedMs": 1481,
+          "capturePass": false,
+          "trackingCoveragePercent": 0,
+          "sampleCount": 18,
+          "topSeconds": 0.882,
+          "referenceDistanceSeconds": null,
+          "resolution": {
+            "width": 320,
+            "height": 240
+          }
+        }
+      ]
+    }
+  ]
+}
